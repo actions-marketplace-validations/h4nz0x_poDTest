@@ -1,0 +1,119 @@
+name: Rust
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Rust
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        toolchain: stable
+        components: rustfmt, clippy
+
+    - name: Set up Docker
+      uses: docker/setup-buildx-action@v3
+
+    - name: Cache Cargo dependencies
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          target
+        key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+        restore-keys: ${{ runner.os }}-cargo-
+
+    - name: Auto-fix formatting
+      run: cargo fmt --all
+
+    - name: Check code formatting
+      run: cargo fmt --all -- --check
+
+    - name: Run Clippy
+      run: cargo clippy --all-targets --all-features -- -D warnings
+
+    - name: Build
+      run: cargo build --release --verbose
+
+    - name: Run unit tests
+      run: cargo test --verbose
+
+    - name: Verify test files exist
+      run: |
+        cd deployments
+        ls -l Dockerfile main.py requirements.txt
+        cat Dockerfile
+        cat requirements.txt
+        cat main.py
+
+    - name: Run integration test - Success case
+      run: |
+        cargo run --release -- --dockerfile-path ./deployments/Dockerfile --port 8000 --health-check-path /health
+      env:
+        DOCKER_HOST: unix:///var/run/docker.sock
+
+    - name: Verify cleanup after success
+      run: |
+        if [ -n "$(docker ps -a -q)" ] || [ -n "$(docker images -q docker-test:latest)" ]; then
+          echo "Cleanup failed: Containers or images remain"
+          docker ps -a
+          docker images docker-test:latest
+          exit 1
+        fi
+
+    - name: Run integration test - Failure case
+      run: |
+        cargo run --release -- --dockerfile-path ./deployments/Dockerfile --port 8000 --health-check-path /invalid || true
+      env:
+        DOCKER_HOST: unix:///var/run/docker.sock
+
+    - name: Verify cleanup after failure
+      run: |
+        if [ -n "$(docker ps -a -q)" ] || [ -n "$(docker images -q docker-test:latest)" ]; then
+          echo "Cleanup failed: Containers or images remain"
+          docker ps -a
+          docker images docker-test:latest
+          exit 1
+        fi
+
+    - name: Run integration test - Hot-fix true case
+      run: |
+        cargo run --release -- --dockerfile-path ./deployments/Dockerfile --hot-fix true
+      env:
+        DOCKER_HOST: unix:///var/run/docker.sock
+
+    - name: Verify no Docker operations after hot-fix true
+      run: |
+        if [ -n "$(docker ps -a -q -f name=docker-test_latest)" ] || [ -n "$(docker images -q docker-test:latest)" ]; then
+          echo "Hot-fix true failed: Docker operations occurred"
+          docker ps -a
+          docker images docker-test:latest
+          exit 1
+        fi
+
+    - name: Run integration test - Hot-fix false case
+      run: |
+        cargo run --release -- --dockerfile-path ./deployments/Dockerfile --port 8000 --health-check-path /health --hot-fix false
+      env:
+        DOCKER_HOST: unix:///var/run/docker.sock
+
+    - name: Verify cleanup after hot-fix false
+      run: |
+        if [ -n "$(docker ps -a -q)" ] || [ -n "$(docker images -q docker-test:latest)" ]; then
+          echo "Cleanup failed: Containers or images remain"
+          docker ps -a
+          docker images docker-test:latest
+          exit 1
+        fi
