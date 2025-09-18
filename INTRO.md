@@ -25,8 +25,8 @@ poDTester is a Rust-based CLI utility for building and testing Docker images in 
 
 ### Clone the Repository:
 ```bash
-git clone https://github.com/h4nz0x/poDTester.git
-cd poDTester
+git clone https://github.com/h4nz0x/poDTest.git
+cd poDTest
 ```
 
 ### Build the Tool:
@@ -34,18 +34,18 @@ cd poDTester
 cargo build --release
 ```
 
-The binary will be located at `target/release/poDTester`.
+The binary will be located at `target/release/poDTest`.
 
 ### Verify Installation:
 ```bash
-./target/release/poDTester --help
+./target/release/poDTest --help
 ```
 
 This displays available flags and their descriptions.
 
 ## Usage
 
-Run the tool with `cargo run --release -- [flags]` or use the compiled binary (`./target/release/poDTester [flags]`). Below are the supported flags:
+Run the tool with `cargo run --release -- [flags]` or use the compiled binary (`./target/release/poDTest [flags]`). Below are the supported flags:
 
 | Flag | Description | Default |
 |------|-------------|---------|
@@ -85,7 +85,7 @@ Tests /check with 3 retries, 10-second timeout per attempt.
 This tool is designed to be used as a GitHub Action. A dedicated `action.yml` is under development for the GitHub Marketplace. To use it locally in a workflow:
 
 ### Add the Binary:
-Copy `target/release/poDTester` to your repository or build it in your workflow.
+Copy `target/release/poDTest` to your repository or build it in your workflow.
 
 ### Example Workflow (placeholder):
 ```yaml
@@ -101,7 +101,7 @@ jobs:
       - name: Build Container Test Tool
         run: cargo build --release
       - name: Test Docker Image
-        run: ./target/release/poDTester --dockerfile-path Dockerfile --port 8000 --health-check-path /health
+        run: ./target/release/poDTest --dockerfile-path Dockerfile --port 8000 --health-check-path /health
 ```
 
 **Stay tuned for the official GitHub Action release on the GitHub Marketplace!**

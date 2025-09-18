@@ -1,5 +1,5 @@
 [package]
-name = "poDTester"
+name = "poDTest"
 version = "1.45.0"
 edition = "2024"
 

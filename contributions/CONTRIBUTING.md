@@ -16,7 +16,7 @@ Thank you for considering contributing to **poDTest**, a Rust-based CLI tool for
    * **Clone the Repository**:
 
 ```bash
-git clone https://github.com/h4nz0x/poDTester.git
+git clone https://github.com/h4nz0x/poDTest.git
 cd poDTest
 ```
 
